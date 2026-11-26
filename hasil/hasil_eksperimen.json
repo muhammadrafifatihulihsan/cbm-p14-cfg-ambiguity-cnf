@@ -1,0 +1,565 @@
+{
+  "metadata": {
+    "judul": "Studi Kasus Ambiguitas CFG, Disambiguasi Kompiler, dan Transformasi CNF",
+    "pertemuan": 14,
+    "mata_kuliah": "Teori Bahasa dan Automata",
+    "penyusun": "Muhammad Rafi Fatihul Ihsan",
+    "nim": "24343016",
+    "tahun": 2026
+  },
+  "eksperimen_1_dangling_else": {
+    "input_sentence": "if c1 then if c2 then other else other",
+    "ambiguous_grammar_result": {
+      "sentence": "if c1 then if c2 then other else other",
+      "token_count": 9,
+      "parse_tree_count": 2,
+      "is_ambiguous": true,
+      "trees": [
+        {
+          "index": 1,
+          "bracketed": "[stmt if [expr c1] then [stmt if [expr c2] then [stmt other]] else [stmt other]]",
+          "ascii_tree": "└── stmt\n    ├── if\n    ├── expr\n    │   └── c1\n    ├── then\n    ├── stmt\n    │   ├── if\n    │   ├── expr\n    │   │   └── c2\n    │   ├── then\n    │   └── stmt\n    │       └── other\n    ├── else\n    └── stmt\n        └── other",
+          "leftmost_derivation": [
+            "stmt",
+            "if expr then stmt else stmt",
+            "if c1 then stmt else stmt",
+            "if c1 then if expr then stmt else stmt",
+            "if c1 then if c2 then stmt else stmt",
+            "if c1 then if c2 then other else stmt",
+            "if c1 then if c2 then other else other"
+          ]
+        },
+        {
+          "index": 2,
+          "bracketed": "[stmt if [expr c1] then [stmt if [expr c2] then [stmt other] else [stmt other]]]",
+          "ascii_tree": "└── stmt\n    ├── if\n    ├── expr\n    │   └── c1\n    ├── then\n    └── stmt\n        ├── if\n        ├── expr\n        │   └── c2\n        ├── then\n        ├── stmt\n        │   └── other\n        ├── else\n        └── stmt\n            └── other",
+          "leftmost_derivation": [
+            "stmt",
+            "if expr then stmt",
+            "if c1 then stmt",
+            "if c1 then if expr then stmt else stmt",
+            "if c1 then if c2 then stmt else stmt",
+            "if c1 then if c2 then other else stmt",
+            "if c1 then if c2 then other else other"
+          ]
+        }
+      ]
+    },
+    "unambiguous_grammar_result": {
+      "sentence": "if c1 then if c2 then other else other",
+      "token_count": 9,
+      "parse_tree_count": 1,
+      "is_ambiguous": false,
+      "trees": [
+        {
+          "index": 1,
+          "bracketed": "[stmt [open_stmt if [expr c1] then [stmt [matched_stmt if [expr c2] then [matched_stmt other] else [matched_stmt other]]]]]",
+          "ascii_tree": "└── stmt\n    └── open_stmt\n        ├── if\n        ├── expr\n        │   └── c1\n        ├── then\n        └── stmt\n            └── matched_stmt\n                ├── if\n                ├── expr\n                │   └── c2\n                ├── then\n                ├── matched_stmt\n                │   └── other\n                ├── else\n                └── matched_stmt\n                    └── other",
+          "leftmost_derivation": [
+            "stmt",
+            "open_stmt",
+            "if expr then stmt",
+            "if c1 then stmt",
+            "if c1 then matched_stmt",
+            "if c1 then if expr then matched_stmt else matched_stmt",
+            "if c1 then if c2 then matched_stmt else matched_stmt",
+            "if c1 then if c2 then other else matched_stmt",
+            "if c1 then if c2 then other else other"
+          ]
+        }
+      ]
+    },
+    "lark_comparison": {
+      "earley_explicit_detected_ambiguity": true,
+      "earley_tree_repr": "Tree('_ambig', [Tree(Token('RULE', 'stmt'), [Tree(Token('RULE', 'expr'), []), Tree(Token('RULE', 'stmt'), [Tree(Token('RULE', 'expr'), []), Tree(Token('RULE', 'stmt'), []), Tree(Token('RULE', 'stmt'), [])])]), Tree(Token('RULE', 'stmt'), [Tree(Token('RULE', 'expr'), []), Tree(Token('RULE', 'stmt'), [Tree(Token('RULE', 'expr'), []), Tree(Token('RULE', 'stmt'), [])]), Tree(Token('RULE', 'stmt'), [])])])",
+      "lalr_shift_reduce_resolution_success": true,
+      "lalr_tree_pretty": "stmt\n  expr\n  stmt\n    expr\n    stmt\n    stmt\n",
+      "shift_reduce_explanation": "Parser LALR(1) menyelesaikan konflik shift-reduce dengan memprioritaskan SHIFT daripada REDUCE saat membaca token 'else'. Tindakan shift menyebabkan token 'else' dikonsumsi oleh klausa 'if' terdalam (nearest if), sesuai dengan semantik bahasa C/Java."
+    },
+    "cpython_peg_analysis": {
+      "parser_type": "PEG (Parsing Expression Grammar) via pegen",
+      "dangling_else_strategy": "Sintaksis Indentasi Blok (INDENT / DEDENT) & Ordered Choice (/)",
+      "grammar_rule": "if_stmt: 'if' named_expression ':' block elif_stmt | 'if' named_expression ':' block [else_block]",
+      "penjelasan": "CPython sejak versi 3.9 meninggalkan LL(1) pgen dan mengadopsi PEG parser. Pada Python, ambiguitas dangling-else dieliminasi sepenuhnya pada fase leksikal melalui token INDENT dan DEDENT, sehingga klausa 'else:' secara pasti terikat pada tingkat indentasi blok 'if' yang sejajar tanpa kemungkinan interpretasi alternatif."
+    }
+  },
+  "eksperimen_2_aritmatika": {
+    "sentence": "id + id * id",
+    "ambiguous_result": {
+      "sentence": "id + id * id",
+      "token_count": 5,
+      "parse_tree_count": 2,
+      "is_ambiguous": true,
+      "trees": [
+        {
+          "index": 1,
+          "bracketed": "[E [E [E id] + [E id]] * [E id]]",
+          "ascii_tree": "└── E\n    ├── E\n    │   ├── E\n    │   │   └── id\n    │   ├── +\n    │   └── E\n    │       └── id\n    ├── *\n    └── E\n        └── id",
+          "leftmost_derivation": [
+            "E",
+            "E * E",
+            "E + E * E",
+            "id + E * E",
+            "id + id * E",
+            "id + id * id"
+          ]
+        },
+        {
+          "index": 2,
+          "bracketed": "[E [E id] + [E [E id] * [E id]]]",
+          "ascii_tree": "└── E\n    ├── E\n    │   └── id\n    ├── +\n    └── E\n        ├── E\n        │   └── id\n        ├── *\n        └── E\n            └── id",
+          "leftmost_derivation": [
+            "E",
+            "E + E",
+            "id + E",
+            "id + E * E",
+            "id + id * E",
+            "id + id * id"
+          ]
+        }
+      ]
+    },
+    "unambiguous_result": {
+      "sentence": "id + id * id",
+      "token_count": 5,
+      "parse_tree_count": 1,
+      "is_ambiguous": false,
+      "trees": [
+        {
+          "index": 1,
+          "bracketed": "[E [E [T [F id]]] + [T [T [F id]] * [F id]]]",
+          "ascii_tree": "└── E\n    ├── E\n    │   └── T\n    │       └── F\n    │           └── id\n    ├── +\n    └── T\n        ├── T\n        │   └── F\n        │       └── id\n        ├── *\n        └── F\n            └── id",
+          "leftmost_derivation": [
+            "E",
+            "E + T",
+            "T + T",
+            "F + T",
+            "id + T",
+            "id + T * F",
+            "id + F * F",
+            "id + id * F",
+            "id + id * id"
+          ]
+        }
+      ]
+    }
+  },
+  "eksperimen_3_transformasi_cnf": {
+    "original_grammar": "S -> A B a | C\nA -> a | ε\nB -> b | A\nC -> c | D\nD -> d E\nE -> E\nF -> f",
+    "final_cnf_grammar": "S0 -> c | A T_a | a | B T_a | A C_1\nT_a -> a\nB -> a | b\nA -> a\nC_1 -> B T_a",
+    "trace": {
+      "step1_start": {
+        "added_start_symbol": "S0",
+        "original_start": "S",
+        "rule_count": 12
+      },
+      "step2_epsilon": {
+        "nullable_variables": [
+          "A",
+          "B"
+        ],
+        "rule_count_after_epsilon_removal": 14
+      },
+      "step3_unit": {
+        "unit_pairs": {
+          "S0": [
+            "C",
+            "D",
+            "S",
+            "S0"
+          ],
+          "C": [
+            "C",
+            "D"
+          ],
+          "S": [
+            "C",
+            "D",
+            "S"
+          ],
+          "B": [
+            "A",
+            "B"
+          ]
+        },
+        "rule_count_after_unit_removal": 19
+      },
+      "step4_useless": {
+        "generating_variables": [
+          "A",
+          "B",
+          "C",
+          "F",
+          "S",
+          "S0"
+        ],
+        "reachable_variables": [
+          "A",
+          "B",
+          "S0"
+        ],
+        "eliminated_variables": [
+          "C",
+          "D",
+          "E",
+          "F",
+          "S"
+        ],
+        "rule_count_after_useless_removal": 8
+      },
+      "step5_binarize": {
+        "terminal_variables_created": {
+          "a": "T_a"
+        },
+        "binarized_variables_count": 1,
+        "final_cnf_rule_count": 10
+      },
+      "is_valid_cnf": true,
+      "cnf_violations": [],
+      "initial_rule_count": 11,
+      "final_rule_count": 10,
+      "initial_variable_count": 7,
+      "final_variable_count": 5
+    }
+  },
+  "eksperimen_4_cyk": {
+    "test_cases": [
+      {
+        "tokens": [
+          "a",
+          "b",
+          "a"
+        ],
+        "expected": true,
+        "accepted": true,
+        "matched_expectation": true,
+        "root_variables": [
+          "S0"
+        ]
+      },
+      {
+        "tokens": [
+          "a",
+          "a"
+        ],
+        "expected": true,
+        "accepted": true,
+        "matched_expectation": true,
+        "root_variables": [
+          "C_1",
+          "S0"
+        ]
+      },
+      {
+        "tokens": [
+          "c"
+        ],
+        "expected": true,
+        "accepted": true,
+        "matched_expectation": true,
+        "root_variables": [
+          "S0"
+        ]
+      },
+      {
+        "tokens": [
+          "b",
+          "a"
+        ],
+        "expected": true,
+        "accepted": true,
+        "matched_expectation": true,
+        "root_variables": [
+          "C_1",
+          "S0"
+        ]
+      },
+      {
+        "tokens": [
+          "a",
+          "b",
+          "c"
+        ],
+        "expected": false,
+        "accepted": false,
+        "matched_expectation": true,
+        "root_variables": []
+      },
+      {
+        "tokens": [
+          "x",
+          "y"
+        ],
+        "expected": false,
+        "accepted": false,
+        "matched_expectation": true,
+        "root_variables": []
+      }
+    ],
+    "sample_triangular_matrix": [
+      [
+        {
+          "length": 3,
+          "start": 0,
+          "tokens": [
+            "a",
+            "b",
+            "a"
+          ],
+          "variables": [
+            "S0"
+          ],
+          "repr": "{S0}"
+        }
+      ],
+      [
+        {
+          "length": 2,
+          "start": 0,
+          "tokens": [
+            "a",
+            "b"
+          ],
+          "variables": [],
+          "repr": "∅"
+        },
+        {
+          "length": 2,
+          "start": 1,
+          "tokens": [
+            "b",
+            "a"
+          ],
+          "variables": [
+            "C_1",
+            "S0"
+          ],
+          "repr": "{C_1,S0}"
+        }
+      ],
+      [
+        {
+          "length": 1,
+          "start": 0,
+          "tokens": [
+            "a"
+          ],
+          "variables": [
+            "A",
+            "B",
+            "S0",
+            "T_a"
+          ],
+          "repr": "{A,B,S0,T_a}"
+        },
+        {
+          "length": 1,
+          "start": 1,
+          "tokens": [
+            "b"
+          ],
+          "variables": [
+            "B"
+          ],
+          "repr": "{B}"
+        },
+        {
+          "length": 1,
+          "start": 2,
+          "tokens": [
+            "a"
+          ],
+          "variables": [
+            "A",
+            "B",
+            "S0",
+            "T_a"
+          ],
+          "repr": "{A,B,S0,T_a}"
+        }
+      ]
+    ]
+  },
+  "eksperimen_5_benchmark": [
+    {
+      "token_length": 3,
+      "tokens": [
+        "id",
+        "+",
+        "id"
+      ],
+      "time_ms": 0.0085
+    },
+    {
+      "token_length": 5,
+      "tokens": [
+        "id",
+        "+",
+        "id",
+        "*",
+        "id"
+      ],
+      "time_ms": 0.0154
+    },
+    {
+      "token_length": 7,
+      "tokens": [
+        "id",
+        "+",
+        "id",
+        "*",
+        "id",
+        "+",
+        "id"
+      ],
+      "time_ms": 0.0263
+    },
+    {
+      "token_length": 9,
+      "tokens": [
+        "id",
+        "+",
+        "id",
+        "*",
+        "id",
+        "+",
+        "id",
+        "*",
+        "id"
+      ],
+      "time_ms": 0.041
+    },
+    {
+      "token_length": 11,
+      "tokens": [
+        "id",
+        "+",
+        "id",
+        "*",
+        "id",
+        "+",
+        "id",
+        "*",
+        "id",
+        "+",
+        "id"
+      ],
+      "time_ms": 0.0596
+    },
+    {
+      "token_length": 13,
+      "tokens": [
+        "id",
+        "+",
+        "id",
+        "*",
+        "id",
+        "+",
+        "id",
+        "*",
+        "id",
+        "+",
+        "id",
+        "*",
+        "id"
+      ],
+      "time_ms": 0.0844
+    },
+    {
+      "token_length": 15,
+      "tokens": [
+        "id",
+        "+",
+        "id",
+        "*",
+        "id",
+        "+",
+        "id",
+        "*",
+        "id",
+        "+",
+        "id",
+        "*",
+        "id",
+        "+",
+        "id"
+      ],
+      "time_ms": 0.1128
+    },
+    {
+      "token_length": 17,
+      "tokens": [
+        "id",
+        "+",
+        "id",
+        "*",
+        "id",
+        "+",
+        "id",
+        "*",
+        "id",
+        "+",
+        "id",
+        "*",
+        "id",
+        "+",
+        "id",
+        "*",
+        "id"
+      ],
+      "time_ms": 0.1475
+    },
+    {
+      "token_length": 19,
+      "tokens": [
+        "id",
+        "+",
+        "id",
+        "*",
+        "id",
+        "+",
+        "id",
+        "*",
+        "id",
+        "+",
+        "id",
+        "*",
+        "id",
+        "+",
+        "id",
+        "*",
+        "id",
+        "+",
+        "id"
+      ],
+      "time_ms": 0.1884
+    },
+    {
+      "token_length": 21,
+      "tokens": [
+        "id",
+        "+",
+        "id",
+        "*",
+        "id",
+        "+",
+        "id",
+        "*",
+        "id",
+        "+",
+        "id",
+        "*",
+        "id",
+        "+",
+        "id",
+        "*",
+        "id",
+        "+",
+        "id",
+        "*",
+        "id"
+      ],
+      "time_ms": 0.2395
+    }
+  ]
+}
