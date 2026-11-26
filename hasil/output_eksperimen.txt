@@ -1,5 +1,5 @@
 === LOG LUARAN EKSPERIMEN CBM PERTEMUAN 14 ===
-Waktu Eksekusi: 2026-11-26 23:05:33
+Waktu Eksekusi: 2026-11-27 00:41:41
 
 --- [1] HASIL KASUS DANGLING-ELSE ---
 Kalimat Uji: if c1 then if c2 then other else other
@@ -22,13 +22,13 @@ String: a b c        -> DITOLAK  (Ekspektasi: False) [SESUAI]
 String: x y          -> DITOLAK  (Ekspektasi: False) [SESUAI]
 
 --- [4] BENCHMARK SKALABILITAS WAKTU CYK ---
-Token Length: 3  | Waktu: 0.0085 ms
-Token Length: 5  | Waktu: 0.0154 ms
-Token Length: 7  | Waktu: 0.0263 ms
-Token Length: 9  | Waktu: 0.0410 ms
-Token Length: 11 | Waktu: 0.0596 ms
-Token Length: 13 | Waktu: 0.0844 ms
-Token Length: 15 | Waktu: 0.1128 ms
-Token Length: 17 | Waktu: 0.1475 ms
-Token Length: 19 | Waktu: 0.1884 ms
-Token Length: 21 | Waktu: 0.2395 ms
+Token Length: 3  | Waktu: 0.0089 ms
+Token Length: 5  | Waktu: 0.0159 ms
+Token Length: 7  | Waktu: 0.0273 ms
+Token Length: 9  | Waktu: 0.0420 ms
+Token Length: 11 | Waktu: 0.0608 ms
+Token Length: 13 | Waktu: 0.0856 ms
+Token Length: 15 | Waktu: 0.1146 ms
+Token Length: 17 | Waktu: 0.1513 ms
+Token Length: 19 | Waktu: 0.1903 ms
+Token Length: 21 | Waktu: 0.2290 ms
