@@ -1,0 +1,34 @@
+=== LOG LUARAN EKSPERIMEN CBM PERTEMUAN 14 ===
+Waktu Eksekusi: 2026-11-26 23:05:33
+
+--- [1] HASIL KASUS DANGLING-ELSE ---
+Kalimat Uji: if c1 then if c2 then other else other
+Pohon pada Grammar Ambigu: 2 (AMBIGU!)
+Pohon pada Grammar Disambiguasi: 1 (TIDAK AMBIGU)
+Lark LALR Shift-Reduce Success: True
+
+--- [2] HASIL TRANSFORMASI 5-TAHAP CNF ---
+Aturan Awal: 11 -> Aturan Akhir CNF: 10
+Valid CNF: True (Pelanggaran: 0)
+Variabel Nullable: ['A', 'B']
+Variabel Dieliminasi (Useless): ['C', 'D', 'E', 'F', 'S']
+
+--- [3] HASIL PENGUJIAN CYK ---
+String: a b a        -> DITERIMA (Ekspektasi: True) [SESUAI]
+String: a a          -> DITERIMA (Ekspektasi: True) [SESUAI]
+String: c            -> DITERIMA (Ekspektasi: True) [SESUAI]
+String: b a          -> DITERIMA (Ekspektasi: True) [SESUAI]
+String: a b c        -> DITOLAK  (Ekspektasi: False) [SESUAI]
+String: x y          -> DITOLAK  (Ekspektasi: False) [SESUAI]
+
+--- [4] BENCHMARK SKALABILITAS WAKTU CYK ---
+Token Length: 3  | Waktu: 0.0085 ms
+Token Length: 5  | Waktu: 0.0154 ms
+Token Length: 7  | Waktu: 0.0263 ms
+Token Length: 9  | Waktu: 0.0410 ms
+Token Length: 11 | Waktu: 0.0596 ms
+Token Length: 13 | Waktu: 0.0844 ms
+Token Length: 15 | Waktu: 0.1128 ms
+Token Length: 17 | Waktu: 0.1475 ms
+Token Length: 19 | Waktu: 0.1884 ms
+Token Length: 21 | Waktu: 0.2395 ms
